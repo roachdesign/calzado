@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calzado Pro - Sistema de Stock</title>
+    <style>
+        /* [Pego el CSS completo del prototipo anterior] */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --success: #00b894;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #e0e0e0;
+            --ml-color: #ffe600;
+            --ml-bg: #fffef0;
+            --corte-bg: #e8f5e9;
+            --aparador-bg: #fff3e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .login-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--highlight);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--highlight);
+            box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+        }
+
+        .role-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .role-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .role-option:hover {
+            border-color: var(--accent);
+            background: #f8f9fa;
+        }
+
+        .role-option.selected {
+            border-color: var(--highlight);
+            background: #fff5f7;
+        }
+
+        .role-icon {
+            font-size: 1.5rem;
+        }
+
+        .role-info {
+            flex: 1;
+        }
+
+        .role-name {
+            font-weight: 600;
+            display: block;
+        }
+
+        .role-desc {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .btn {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--highlight);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-sm {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .app-container.active {
+            display: flex;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .role-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.3rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            scrollbar-width: none;
+            position: sticky;
+            top: 60px;
+            z-index: 99;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 0.7rem 0.3rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: #f8f9fa;
+            color: var(--accent);
+        }
+
+        .tab-btn.active {
+            color: var(--highlight);
+            border-bottom-color: var(--highlight);
+            background: #fff5f7;
+        }
+
+        .tab-icon {
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            padding-bottom: 2rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 600px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-card.cortes {
+            border-color: var(--success);
+            background: var(--corte-bg);
+        }
+
+        .stat-card.aparadores {
+            border-color: var(--warning);
+            background: var(--aparador-bg);
+        }
+
+        .stat-card.fabrica {
+            border-color: var(--accent);
+        }
+
+        .stat-card.ml {
+            border-color: var(--ml-color);
+            background: var(--ml-bg);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .location-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .location-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .location-card.ml {
+            background: var(--ml-bg);
+            border-color: var(--ml-color);
+        }
+
+        .location-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .location-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .location-total {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .location-card.ml .location-total {
+            color: #b7950b;
+        }
+
+        .input-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+        }
+
+        @media (min-width: 500px) {
+            .input-grid-6 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .input-pair {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+
+        .input-pair-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            color: var(--primary);
+        }
+
+        .input-pair input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .input-pair-hint {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-top: 0.3rem;
+        }
+
+        .input-grid-12 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        @media (min-width: 500px) {
+            .input-grid-12 {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .input-single {
+            text-align: center;
+        }
+
+        .input-single-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-bottom: 0.2rem;
+            font-weight: 600;
+        }
+
+        .input-single input {
+            width: 100%;
+            padding: 0.4rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .material-toggle {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .material-option {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .material-option.selected {
+            border-color: var(--accent);
+            background: #e3f2fd;
+            color: var(--accent);
+        }
+
+        .origin-selector {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .origin-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .origin-option.selected {
+            border-color: var(--accent);
+            background: #e3f2fd;
+        }
+
+        .origin-option.ml {
+            border-color: var(--ml-color);
+            background: var(--ml-bg);
+        }
+
+        .origin-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .origin-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 0.7rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .summary-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .summary-total {
+            font-weight: bold;
+            font-size: 1rem;
+            border-top: 1px solid var(--border);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 0.8rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .read-only-notice {
+            background: #fff3cd;
+            border: 2px solid var(--warning);
+            border-radius: 10px;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .read-only-notice.show {
+            display: flex;
+        }
+
+        .admin-only, .operador-only {
+            display: none;
+        }
+
+        .show-admin .admin-only,
+        .show-operador .operador-only {
+            display: block;
+        }
+
+        .show-admin .admin-only.flex,
+        .show-operador .operador-only.flex {
+            display: flex;
+        }
+
+        .show-lectura .hide-lectura {
+            display: none !important;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+        }
+
+        .stock-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border: 2px solid var(--border);
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .stock-title {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .stock-material {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            background: #f0f0f0;
+        }
+
+        .stock-material.vacuno {
+            background: #e8d5c4;
+            color: #8b4513;
+        }
+
+        .stock-material.eco {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        @media (min-width: 400px) {
+            .stock-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .stock-pair {
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stock-pair.low {
+            background: #fff3cd;
+            border-color: var(--warning);
+        }
+
+        .stock-pair.empty {
+            background: #f8d7da;
+            border-color: var(--danger);
+        }
+
+        .pair-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .pair-value {
+            font-size: 0.9rem;
+        }
+
+        .pedido-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--accent);
+            border: 1px solid var(--border);
+            border-left-width: 4px;
+        }
+
+        .pedido-card.pendiente {
+            border-left-color: var(--warning);
+        }
+
+        .pedido-card.parcial {
+            border-left-color: var(--info);
+        }
+
+        .pedido-card.completado {
+            border-left-color: var(--success);
+        }
+
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .pedido-id {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .pedido-cliente {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .pedido-estado {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .estado-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .estado-parcial {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .estado-completado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pedido-progress {
+            margin: 0.8rem 0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.parcial {
+            background: var(--info);
+        }
+
+        .pedido-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .aparador-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border: 2px solid var(--border);
+            border-left: 4px solid var(--warning);
+        }
+
+        .aparador-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .aparador-total {
+            font-size: 1.3rem;
+            color: var(--warning);
+            font-weight: bold;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            border-color: var(--accent);
+            background: #f8f9fa;
+        }
+
+        .quick-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .quick-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="login-logo-icon">👢</div>
+                <div class="login-title">Calzado Pro</div>
+                <div style="color: var(--text-light); font-size: 0.9rem;">Sistema de Stock</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Seleccionar Usuario</label>
+                <div class="role-selector">
+                    <div class="role-option selected" onclick="selectRole(this, 'admin')">
+                        <span class="role-icon">👑</span>
+                        <div class="role-info">
+                            <span class="role-name">Federico</span>
+                            <span class="role-desc">Administrador</span>
+                        </div>
+                    </div>
+                    <div class="role-option" onclick="selectRole(this, 'operador')">
+                        <span class="role-icon">⚙️</span>
+                        <div class="role-info">
+                            <span class="role-name">Operador</span>
+                            <span class="role-desc">Cargar movimientos</span>
+                        </div>
+                    </div>
+                    <div class="role-option" onclick="selectRole(this, 'lectura')">
+                        <span class="role-icon">👁️</span>
+                        <div class="role-info">
+                            <span class="role-name">Ver</span>
+                            <span class="role-desc">Solo lectura</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="login()" id="btnLogin">
+                Ingresar al Sistema
+            </button>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div class="app-container" id="appContainer">
+        
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span>👢</span>
+                    <div>Calzado Pro</div>
+                </div>
+                <div class="user-info">
+                    <span id="userName">Federico</span>
+                    <span class="role-badge" id="userRoleBadge" style="background: #e94560;">ADMIN</span>
+                    <button class="logout-btn" onclick="logout()">🚪</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="showSection('dashboard')">
+                <span class="tab-icon">📊</span>
+                <span>Inicio</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('cortes')">
+                <span class="tab-icon">✂️</span>
+                <span>Cortes</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('asignar')">
+                <span class="tab-icon">📤</span>
+                <span>Asignar</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('recepcion')">
+                <span class="tab-icon">📥</span>
+                <span>Recepción</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('transferir')">
+                <span class="tab-icon">🚚</span>
+                <span>Transferir</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('ventas')">
+                <span class="tab-icon">💰</span>
+                <span>Ventas</span>
+            </button>
+            <button class="tab-btn operador-only" onclick="showSection('pedidos')">
+                <span class="tab-icon">📋</span>
+                <span>Pedidos</span>
+            </button>
+            <button class="tab-btn" onclick="showSection('stock')">
+                <span class="tab-icon">📦</span>
+                <span>Stock</span>
+            </button>
+            <button class="tab-btn admin-only" onclick="showSection('admin')">
+                <span class="tab-icon">⚙️</span>
+                <span>Admin</span>
+            </button>
+        </nav>
+
+        <main class="main-content">
+
+            <div class="read-only-notice" id="readOnlyNotice">
+                <span>⚠️</span>
+                <div>
+                    <strong>Modo Solo Lectura</strong>
+                    <div style="font-size: 0.8rem;">No podés editar información</div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="section active">
+                <div class="stats-grid" id="statsContainer">
+                    <div class="stat-card cortes">
+                        <div class="stat-label">🪵 Stock Cortes</div>
+                        <div class="stat-value" id="statCortes">-</div>
+                    </div>
+                    <div class="stat-card aparadores">
+                        <div class="stat-label">🧵 Con Aparadores</div>
+                        <div class="stat-value" id="statAparadores">-</div>
+                    </div>
+                    <div class="stat-card fabrica">
+                        <div class="stat-label">✅ Fábrica</div>
+                        <div class="stat-value" id="statFabrica">-</div>
+                    </div>
+                    <div class="stat-card ml">
+                        <div class="stat-label">📦 Mercado Libre</div>
+                        <div class="stat-value" id="statML">-</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions hide-lectura">
+                    <div class="quick-btn" onclick="showSection('cortes')">
+                        <div class="quick-icon">✂️</div>
+                        <div class="quick-label">Cargar Corte</div>
+                    </div>
+                    <div class="quick-btn" onclick="showSection('asignar')">
+                        <div class="quick-icon">📤</div>
+                        <div class="quick-label">Asignar</div>
+                    </div>
+                    <div class="quick-btn" onclick="showSection('recepcion')">
+                        <div class="quick-icon">📥</div>
+                        <div class="quick-label">Recepción</div>
+                    </div>
+                    <div class="quick-btn" onclick="showSection('ventas')">
+                        <div class="quick-icon">💰</div>
+                        <div class="quick-label">Venta</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📋 Pedidos Pendientes</div>
+                    <div id="pedidosContainer">
+                        <div class="empty-state">Cargando...</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🧵 Stock con Aparadores</div>
+                    <div id="aparadoresContainer">
+                        <div class="empty-state">Cargando...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CORTES -->
+            <section id="cortes" class="section">
+                <div class="alert alert-success" id="alert-corte">
+                    ✅ Corte registrado correctamente
+                </div>
+                <div class="alert alert-error" id="error-corte">
+                    ❌ Error al registrar corte
+                </div>
+
+                <div class="card">
+                    <div class="card-title">✂️ Cargar Corte</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="corte-fecha" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select" id="corte-modelo">
+                            <option value="">Cargando modelos...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <div class="material-toggle">
+                            <div class="material-option selected" onclick="selectMaterial(this, 'corte-material')" data-value="Vacuno">Vacuno</div>
+                            <div class="material-option" onclick="selectMaterial(this, 'corte-material')" data-value="Ecologico">Ecológico</div>
+                        </div>
+                        <input type="hidden" id="corte-material" value="Vacuno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad de PARES cortados</label>
+                        <div class="input-grid-6">
+                            <div class="input-pair">
+                                <div class="input-pair-label">35-36</div>
+                                <input type="number" id="corte-0" placeholder="0" min="0" value="0">
+                            </div>
+                            <div class="input-pair">
+                                <div class="input-pair-label">37-38</div>
+                                <input type="number" id="corte-1" placeholder="0" min="0" value="0">
+                            </div>
+                            <div class="input-pair">
+                                <div class="input-pair-label">39-40</div>
+                                <input type="number" id="corte-2" placeholder="0" min="0" value="0">
+                            </div>
+                            <div class="input-pair">
+                                <div class="input-pair-label">41-42</div>
+                                <input type="number" id="corte-3" placeholder="0" min="0" value="0">
+                            </div>
+                            <div class="input-pair">
+                                <div class="input-pair-label">43-44</div>
+                                <input type="number" id="corte-4" placeholder="0" min="0" value="0">
+                            </div>
+                            <div class="input-pair">
+                                <div class="input-pair-label">45-46</div>
+                                <input type="number" id="corte-5" placeholder="0" min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span>Total Pares:</span>
+                            <span style="font-weight: bold;" id="corte-total">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Unidades:</span>
+                            <span id="corte-unidades">0</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="guardarCorte()" id="btnCorte">
+                        💾 Guardar en Stock de Cortes
+                    </button>
+                </div>
+            </section>
+
+            <!-- ASIGNAR -->
+            <section id="asignar" class="section">
+                <div class="alert alert-success" id="alert-asignar">
+                    ✅ Asignado correctamente
+                </div>
+                <div class="alert alert-error" id="error-asignar">
+                    ❌ Error al asignar
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📤 Asignar a Aparador</div>
+                    
+                    <div style="background: var(--corte-bg); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--success);">
+                        <div style="font-weight: 600; color: #2e7d32;">
+                            🪵 Desde: Stock de Cortes
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="asignar-fecha" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Aparador</label>
+                        <select class="form-select" id="asignar-aparador">
+                            <option value="">Cargando aparadores...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select" id="asignar-modelo" onchange="cargarStockCortes()">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <div class="material-toggle">
+                            <div class="material-option selected" onclick="selectMaterial(this, 'asignar-material'); cargarStockCortes()" data-value="Vacuno">Vacuno</div>
+                            <div class="material-option" onclick="selectMaterial(this, 'asignar-material'); cargarStockCortes()" data-value="Ecologico">Ecológico</div>
+                        </div>
+                        <input type="hidden" id="asignar-material" value="Vacuno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad a asignar (por par)</label>
+                        <div class="input-grid-6" id="asignar-inputs">
+                            <!-- Se llena dinámicamente con stock disponible -->
+                        </div>
+                    </div>
+
+                    <button class="btn btn-warning" onclick="guardarAsignacion()" id="btnAsignar">
+                        📤 Asignar a Aparador
+                    </button>
+                </div>
+            </section>
+
+            <!-- RECEPCIÓN -->
+            <section id="recepcion" class="section">
+                <div class="alert alert-success" id="alert-recepcion">
+                    ✅ Recepción confirmada
+                </div>
+                <div class="alert alert-error" id="error-recepcion">
+                    ❌ Error en recepción
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📥 Recepción de Aparadores</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="recepcion-fecha" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Aparador</label>
+                        <select class="form-select" id="recepcion-aparador" onchange="cargarStockAparador()">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+
+                    <div id="recepcion-stock" style="display: none;">
+                        <div style="background: var(--aparador-bg); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--warning);">
+                            <div style="font-weight: 600; color: #e65100;" id="recepcion-info">
+                                Cargando...
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Modelo que trae</label>
+                            <select class="form-select" id="recepcion-modelo" onchange="cargarDetalleAparador()">
+                                <option value="">Seleccionar...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="recepcion-detalle" style="display: none;">
+                            <label class="form-label">Cantidad recibida (por par)</label>
+                            <div class="input-grid-6" id="recepcion-inputs">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+
+                        <button class="btn btn-success" onclick="guardarRecepcion()" id="btnRecepcion">
+                            ✅ Confirmar Recepción
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TRANSFERIR -->
+            <section id="transferir" class="section">
+                <div class="alert alert-success" id="alert-transfer">
+                    ✅ Transferido a Mercado Libre
+                </div>
+                <div class="alert alert-error" id="error-transfer">
+                    ❌ Error al transferir
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🚚 Transferir a Mercado Libre</div>
+                    
+                    <div style="background: #e3f2fd; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid var(--accent);">
+                        <div style="font-weight: 600; color: var(--accent);">
+                            📍 Desde: Stock Disponible Fábrica
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="transferir-fecha" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select" id="transferir-modelo" onchange="cargarStockFabrica()">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <div class="material-toggle">
+                            <div class="material-option selected" onclick="selectMaterial(this, 'transferir-material'); cargarStockFabrica()" data-value="Vacuno">Vacuno</div>
+                            <div class="material-option" onclick="selectMaterial(this, 'transferir-material'); cargarStockFabrica()" data-value="Ecologico">Ecológico</div>
+                        </div>
+                        <input type="hidden" id="transferir-material" value="Vacuno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad a transferir (por par)</label>
+                        <div class="input-grid-6" id="transferir-inputs">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="background: linear-gradient(135deg, #2c3e50 0%, #f1c40f 100%);" onclick="guardarTransferencia()" id="btnTransferir">
+                        🚚 Transferir a Mercado Libre
+                    </button>
+                </div>
+            </section>
+
+            <!-- VENTAS -->
+            <section id="ventas" class="section">
+                <div class="alert alert-success" id="alert-venta">
+                    ✅ Venta registrada
+                </div>
+                <div class="alert alert-error" id="error-venta">
+                    ❌ Error al registrar venta
+                </div>
+
+                <div class="card">
+                    <div class="card-title">💰 Registrar Venta</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Origen</label>
+                        <div class="origin-selector">
+                            <div class="origin-option selected" onclick="selectOrigin(this, 'fabrica')">
+                                <div class="origin-icon">🏭</div>
+                                <div class="origin-name">Fábrica</div>
+                            </div>
+                            <div class="origin-option ml" onclick="selectOrigin(this, 'ml')">
+                                <div class="origin-icon">📦</div>
+                                <div class="origin-name">Mercado Libre</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="venta-origen" value="fabrica">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-input" id="venta-fecha" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cliente</label>
+                        <select class="form-select" id="venta-cliente">
+                            <option value="">Cargando clientes...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select" id="venta-modelo">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <div class="material-toggle">
+                            <div class="material-option selected" onclick="selectMaterial(this, 'venta-material')" data-value="Vacuno">Vacuno</div>
+                            <div class="material-option" onclick="selectMaterial(this, 'venta-material')" data-value="Ecologico">Ecológico</div>
+                        </div>
+                        <input type="hidden" id="venta-material" value="Vacuno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad por TALLE</label>
+                        <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-light);">
+                            Se descontará del par correspondiente
+                        </div>
+                        <div class="input-grid-12">
+                            <div class="input-single"><div class="input-single-label">35</div><input type="number" id="venta-35" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">36</div><input type="number" id="venta-36" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">37</div><input type="number" id="venta-37" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">38</div><input type="number" id="venta-38" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">39</div><input type="number" id="venta-39" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">40</div><input type="number" id="venta-40" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">41</div><input type="number" id="venta-41" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">42</div><input type="number" id="venta-42" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">43</div><input type="number" id="venta-43" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">44</div><input type="number" id="venta-44" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">45</div><input type="number" id="venta-45" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">46</div><input type="number" id="venta-46" placeholder="0" min="0" value="0"></div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="guardarVenta()" id="btnVenta">
+                        💾 Registrar Venta
+                    </button>
+                </div>
+            </section>
+
+            <!-- PEDIDOS -->
+            <section id="pedidos" class="section">
+                <div class="alert alert-success" id="alert-pedido">
+                    ✅ Pedido creado
+                </div>
+                <div class="alert alert-error" id="error-pedido">
+                    ❌ Error al crear pedido
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📋 Nuevo Pedido</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cliente</label>
+                        <select class="form-select" id="pedido-cliente">
+                            <option value="">Cargando clientes...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha Entrega Esperada</label>
+                        <input type="date" class="form-input" id="pedido-fecha-entrega" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Modelo</label>
+                        <select class="form-select" id="pedido-modelo">
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <div class="material-toggle">
+                            <div class="material-option selected" onclick="selectMaterial(this, 'pedido-material')" data-value="Vacuno">Vacuno</div>
+                            <div class="material-option" onclick="selectMaterial(this, 'pedido-material')" data-value="Ecologico">Ecológico</div>
+                        </div>
+                        <input type="hidden" id="pedido-material" value="Vacuno">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad por TALLE solicitada</label>
+                        <div class="input-grid-12">
+                            <div class="input-single"><div class="input-single-label">35</div><input type="number" id="pedido-35" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">36</div><input type="number" id="pedido-36" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">37</div><input type="number" id="pedido-37" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">38</div><input type="number" id="pedido-38" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">39</div><input type="number" id="pedido-39" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">40</div><input type="number" id="pedido-40" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">41</div><input type="number" id="pedido-41" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">42</div><input type="number" id="pedido-42" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">43</div><input type="number" id="pedido-43" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">44</div><input type="number" id="pedido-44" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">45</div><input type="number" id="pedido-45" placeholder="0" min="0" value="0"></div>
+                            <div class="input-single"><div class="input-single-label">46</div><input type="number" id="pedido-46" placeholder="0" min="0" value="0"></div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="guardarPedido()" id="btnPedido">
+                        💾 Crear Pedido
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📋 Pedidos Activos</div>
+                    <div id="pedidosListContainer">
+                        <div class="empty-state">Cargando pedidos...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STOCK -->
+            <section id="stock" class="section">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <div class="card-title" style="margin: 0;">📦 Stock Completo</div>
+                        <select class="form-select" style="width: auto; font-size: 0.85rem;" onchange="filtrarStock(this.value)">
+                            <option value="todos">Todos</option>
+                            <option value="cortes">Solo Cortes</option>
+                            <option value="aparadores">Solo Aparadores</option>
+                            <option value="fabrica">Solo Fábrica</option>
+                            <option value="ml">Solo ML</option>
+                        </select>
+                    </div>
+
+                    <div id="stockCompletoContainer">
+                        <div class="empty-state">Cargando stock...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN -->
+            <section id="admin" class="section admin-only">
+                <div class="card">
+                    <div class="card-title">⚙️ Administración</div>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-btn" onclick="showModal('arqueoModal')">
+                            <div class="quick-icon">📊</div>
+                            <div class="quick-label">Arqueo Inicial</div>
+                        </div>
+                        <div class="quick-btn" onclick="ejecutarFuncion('inicializarDatos')">
+                            <div class="quick-icon">🔄</div>
+                            <div class="quick-label">Inicializar Datos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📊 Resumen General</div>
+                    <div id="resumenAdminContainer">
+                        <div class="empty-state">Cargando resumen...</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL ARQUEO -->
+    <div class="modal" id="arqueoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📊 Arqueo Inicial</div>
+                <button class="modal-close" onclick="hideModal('arqueoModal')">✕</button>
+            </div>
+            
+            <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 0.8rem; margin-bottom: 1rem; color: #856404; font-size: 0.9rem;">
+                <strong>⚠️ Importante:</strong> Esto reemplazará el stock actual.
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ubicación</label>
+                <select class="form-select" id="arqueo-ubicacion">
+                    <option value="fabrica">🏭 Fábrica (Disponible)</option>
+                    <option value="cortes">🪵 Stock de Cortes</option>
+                    <option value="ml">📦 Mercado Libre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Modelo</label>
+                <select class="form-select" id="arqueo-modelo">
+                    <option value="">Seleccionar...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Material</label>
+                <div class="material-toggle">
+                    <div class="material-option selected" onclick="selectMaterial(this, 'arqueo-material')" data-value="Vacuno">Vacuno</div>
+                    <div class="material-option" onclick="selectMaterial(this, 'arqueo-material')" data-value="Ecologico">Ecológico</div>
+                </div>
+                <input type="hidden" id="arqueo-material" value="Vacuno">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Stock físico (por pares)</label>
+                <div class="input-grid-6">
+                    <div class="input-pair">
+                        <div class="input-pair-label">35-36</div>
+                        <input type="number" id="arqueo-0" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="input-pair">
+                        <div class="input-pair-label">37-38</div>
+                        <input type="number" id="arqueo-1" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="input-pair">
+                        <div class="input-pair-label">39-40</div>
+                        <input type="number" id="arqueo-2" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="input-pair">
+                        <div class="input-pair-label">41-42</div>
+                        <input type="number" id="arqueo-3" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="input-pair">
+                        <div class="input-pair-label">43-44</div>
+                        <input type="number" id="arqueo-4" placeholder="0" min="0" value="0">
+                    </div>
+                    <div class="input-pair">
+                        <div class="input-pair-label">45-46</div>
+                        <input type="number" id="arqueo-5" placeholder="0" min="0" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <button class="btn btn-outline" onclick="hideModal('arqueoModal')" style="flex: 1;">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarArqueo()" style="flex: 1;">💾 Guardar Arqueo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN - REEMPLAZAR CON TU URL
+        // ==========================================
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzch8M5DScWCeTEZDngfccsLWltIl1J2Bo-lJ-mv6VUI2Fk2c7G3GPYAOanCdMAd4-o/exec';
+        
+        // ==========================================
+        // VARIABLES GLOBALES
+        // ==========================================
+        let currentRole = 'admin';
+        let currentUser = 'Federico';
+        let modelos = [];
+        let clientes = [];
+        let aparadores = [];
+        let stockData = {};
+        
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set fechas por defecto
+            const hoy = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) input.value = hoy;
+            });
+            
+            // Calcular totales en tiempo real
+            setupCalculadores();
+        });
+        
+        function setupCalculadores() {
+            // Corte
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`corte-${i}`)?.addEventListener('input', calcularTotalCorte);
+            }
+        }
+        
+        function calcularTotalCorte() {
+            let total = 0;
+            for (let i = 0; i < 6; i++) {
+                total += parseInt(document.getElementById(`corte-${i}`)?.value) || 0;
+            }
+            document.getElementById('corte-total').textContent = total;
+            document.getElementById('corte-unidades').textContent = total * 2;
+        }
+        
+        // ==========================================
+        // AUTENTICACIÓN
+        // ==========================================
+        function selectRole(element, role) {
+            document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            currentRole = role;
+        }
+        
+        async function login() {
+            document.getElementById('btnLogin').disabled = true;
+            document.getElementById('btnLogin').innerHTML = '<span class="loading"></span> Cargando...';
+            
+            try {
+                // Cargar datos iniciales
+                await cargarDatosIniciales();
+                
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').classList.add('active');
+                
+                const appContainer = document.getElementById('appContainer');
+                const userRoleBadge = document.getElementById('userRoleBadge');
+                const readOnlyNotice = document.getElementById('readOnlyNotice');
+                const userName = document.getElementById('userName');
+                
+                appContainer.classList.remove('show-admin', 'show-operador', 'show-lectura');
+                readOnlyNotice.classList.remove('show');
+                
+                if (currentRole === 'admin') {
+                    appContainer.classList.add('show-admin');
+                    userRoleBadge.textContent = 'ADMIN';
+                    userRoleBadge.style.background = '#e94560';
+                    userName.textContent = 'Federico';
+                    currentUser = 'Federico';
+                } else if (currentRole === 'operador') {
+                    appContainer.classList.add('show-operador');
+                    userRoleBadge.textContent = 'OPERADOR';
+                    userRoleBadge.style.background = '#0f3460';
+                    userName.textContent = 'Operador';
+                    currentUser = 'Operador';
+                } else if (currentRole === 'lectura') {
+                    appContainer.classList.add('show-lectura');
+                    userRoleBadge.textContent = 'LECTURA';
+                    userRoleBadge.style.background = '#7f8c8d';
+                    userName.textContent = 'Ver';
+                    currentUser = 'Ver';
+                    readOnlyNotice.classList.add('show');
+                }
+                
+                // Cargar dashboard
+                await cargarDashboard();
+                
+            } catch (error) {
+                alert('Error al cargar datos: ' + error.message);
+                document.getElementById('btnLogin').disabled = false;
+                document.getElementById('btnLogin').textContent = 'Ingresar al Sistema';
+            }
+        }
+        
+        function logout() {
+            location.reload();
+        }
+        
+        // ==========================================
+        // CARGA DE DATOS
+        // ==========================================
+        async function cargarDatosIniciales() {
+            // En la versión real, esto llamaría a la API
+            // Por ahora, simulamos los datos
+            
+            modelos = [
+                {ID: 'M1', Nombre: 'Borcego Tanka', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M2', Nombre: 'Borcego Elite sin cierre', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M3', Nombre: 'Borcego Elite', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M4', Nombre: 'Borcego Crono', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M5', Nombre: 'Borcego Eros', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M6', Nombre: 'Borcego Eros Corto', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
+                {ID: 'M7', Nombre: 'Borcego Adidas', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'}
+            ];
+            
+            clientes = [
+                {ID: 'C1', Nombre: 'Segucentro'},
+                {ID: 'C2', Nombre: 'Texwork'},
+                {ID: 'C3', Nombre: 'Zonawork'},
+                {ID: 'C4', Nombre: 'Margustex'},
+                {ID: 'C5', Nombre: 'Indubot'}
+            ];
+            
+            aparadores = [
+                {ID: 'A1', Nombre: 'Maria'},
+                {ID: 'A2', Nombre: 'Tito'}
+            ];
+            
+            // Llenar selects
+            llenarSelect('corte-modelo', modelos, 'Nombre');
+            llenarSelect('asignar-modelo', modelos, 'Nombre');
+            llenarSelect('transferir-modelo', modelos, 'Nombre');
+            llenarSelect('venta-modelo', modelos, 'Nombre');
+            llenarSelect('pedido-modelo', modelos, 'Nombre');
+            llenarSelect('arqueo-modelo', modelos, 'Nombre');
+            
+            llenarSelect('asignar-aparador', aparadores, 'Nombre');
+            llenarSelect('recepcion-aparador', aparadores, 'Nombre');
+            
+            llenarSelect('venta-cliente', clientes, 'Nombre');
+            llenarSelect('pedido-cliente', clientes, 'Nombre');
+        }
+        
+        function llenarSelect(id, datos, campo) {
+            const select = document.getElementById(id);
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">Seleccionar...</option>';
+            datos.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[campo];
+                option.textContent = item[campo];
+                select.appendChild(option);
+            });
+        }
+        
+        async function cargarDashboard() {
+            // Simular datos de stock
+            document.getElementById('statCortes').textContent = '24';
+            document.getElementById('statAparadores').textContent = '56';
+            document.getElementById('statFabrica').textContent = '128';
+            document.getElementById('statML').textContent = '32';
+            
+            // Renderizar pedidos
+            renderizarPedidos();
+            
+            // Renderizar stock de aparadores
+            renderizarStockAparadores();
+        }
+        
+        function renderizarPedidos() {
+            const container = document.getElementById('pedidosContainer');
+            container.innerHTML = `
+                <div class="pedido-card pendiente">
+                    <div class="pedido-header">
+                        <div>
+                            <div class="pedido-id">#001 - Segucentro</div>
+                            <div class="pedido-cliente">Borcego Elite Eco | Entrega: 15/02</div>
+                        </div>
+                        <span class="pedido-estado estado-pendiente">PENDIENTE</span>
+                    </div>
+                    <div class="pedido-progress">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.3rem;">
+                            <span>0/20 pares</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="pedido-actions hide-lectura">
+                        <button class="btn btn-success btn-sm" style="flex: 1;">+ Entrega</button>
+                        <button class="btn btn-outline btn-sm">Ver</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderizarStockAparadores() {
+            const container = document.getElementById('aparadoresContainer');
+            container.innerHTML = `
+                <div class="aparador-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="aparador-name">Maria</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">3 modelos en trabajo</div>
+                        </div>
+                        <div class="aparador-total">28 pares</div>
+                    </div>
+                </div>
+                <div class="aparador-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="aparador-name">Tito</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">2 modelos en trabajo</div>
+                        </div>
+                        <div class="aparador-total">16 pares</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ==========================================
+        // NAVEGACIÓN
+        // ==========================================
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+        
+        function selectMaterial(element, inputId) {
+            const parent = element.parentElement;
+            parent.querySelectorAll('.material-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.value = element.dataset.value;
+            }
+        }
+        
+        function selectOrigin(element, origin) {
+            document.querySelectorAll('.origin-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            const input = document.getElementById('venta-origen');
+            if (input) input.value = origin;
+        }
+        
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // ==========================================
+        // FUNCIONES DE GUARDADO (SIMULADAS)
+        // ==========================================
+        async function guardarCorte() {
+            const btn = document.getElementById('btnCorte');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Guardando...';
+            
+            // Simular delay
+            await new Promise(r => setTimeout(r, 1000));
+            
+            // Mostrar éxito
+            document.getElementById('alert-corte').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-corte').classList.remove('show');
+            }, 3000);
+            
+            // Reset
+            btn.disabled = false;
+            btn.innerHTML = '💾 Guardar en Stock de Cortes';
+            
+            // Limpiar form
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`corte-${i}`).value = 0;
+            }
+            calcularTotalCorte();
+        }
+        
+        async function guardarAsignacion() {
+            const btn = document.getElementById('btnAsignar');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Asignando...';
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            document.getElementById('alert-asignar').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-asignar').classList.remove('show');
+            }, 3000);
+            
+            btn.disabled = false;
+            btn.innerHTML = '📤 Asignar a Aparador';
+        }
+        
+        async function guardarRecepcion() {
+            const btn = document.getElementById('btnRecepcion');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Procesando...';
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            document.getElementById('alert-recepcion').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-recepcion').classList.remove('show');
+            }, 3000);
+            
+            btn.disabled = false;
+            btn.innerHTML = '✅ Confirmar Recepción';
+        }
+        
+        async function guardarTransferencia() {
+            const btn = document.getElementById('btnTransferir');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Transfiriendo...';
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            document.getElementById('alert-transfer').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-transfer').classList.remove('show');
+            }, 3000);
+            
+            btn.disabled = false;
+            btn.innerHTML = '🚚 Transferir a Mercado Libre';
+        }
+        
+        async function guardarVenta() {
+            const btn = document.getElementById('btnVenta');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Registrando...';
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            document.getElementById('alert-venta').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-venta').classList.remove('show');
+            }, 3000);
+            
+            btn.disabled = false;
+            btn.innerHTML = '💾 Registrar Venta';
+        }
+        
+        async function guardarPedido() {
+            const btn = document.getElementById('btnPedido');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Creando...';
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            document.getElementById('alert-pedido').classList.add('show');
+            setTimeout(() => {
+                document.getElementById('alert-pedido').classList.remove('show');
+            }, 3000);
+            
+            btn.disabled = false;
+            btn.innerHTML = '💾 Crear Pedido';
+        }
+        
+        async function guardarArqueo() {
+            await new Promise(r => setTimeout(r, 1000));
+            alert('Arqueo guardado correctamente');
+            hideModal('arqueoModal');
+        }
+        
+        // ==========================================
+        // FUNCIONES AUXILIARES (STOCK)
+        // ==========================================
+        function cargarStockCortes() {
+            // En la versión real, esto cargaría el stock disponible de cortes
+            const container = document.getElementById('asignar-inputs');
+            const pares = ['35-36', '37-38', '39-40', '41-42', '43-44', '45-46'];
+            const disponibles = [8, 5, 12, 2, 4, 0]; // Ejemplo
+            
+            container.innerHTML = pares.map((par, i) => `
+                <div class="input-pair">
+                    <div class="input-pair-label">${par}</div>
+                    <input type="number" id="asignar-${i}" placeholder="0" min="0" max="${disponibles[i]}">
+                    <div class="input-pair-hint" style="color: ${disponibles[i] > 3 ? '#4caf50' : disponibles[i] > 0 ? '#f39c12' : '#f44336'};">
+                        Disp: ${disponibles[i]}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function cargarStockAparador() {
+            const select = document.getElementById('recepcion-aparador');
+            const stockDiv = document.getElementById('recepcion-stock');
+            
+            if (select.value) {
+                stockDiv.style.display = 'block';
+                document.getElementById('recepcion-info').textContent = 
+                    select.value === 'Maria' ? 'Maria tiene: 5 pares (Borcego Elite Eco)' : 
+                    'Tito tiene: 3 pares (Borcego Crono Vacuno)';
+            } else {
+                stockDiv.style.display = 'none';
+            }
+        }
+        
+        function cargarDetalleAparador() {
+            document.getElementById('recepcion-detalle').style.display = 'block';
+            const container = document.getElementById('recepcion-inputs');
+            const pares = ['35-36', '37-38', '39-40', '41-42', '43-44', '45-46'];
+            const tenia = [5, 0, 0, 0, 0, 0]; // Ejemplo
+            
+            container.innerHTML = pares.map((par, i) => `
+                <div class="input-pair">
+                    <div class="input-pair-label">${par}</div>
+                    <input type="number" id="recepcion-${i}" placeholder="0" min="0" max="${tenia[i]}">
+                    <div class="input-pair-hint">Tenía: ${tenia[i]}</div>
+                </div>
+            `).join('');
+        }
+        
+        function cargarStockFabrica() {
+            const container = document.getElementById('transferir-inputs');
+            const pares = ['35-36', '37-38', '39-40', '41-42', '43-44', '45-46'];
+            const disponibles = [8, 5, 12, 2, 4, 0];
+            
+            container.innerHTML = pares.map((par, i) => `
+                <div class="input-pair">
+                    <div class="input-pair-label">${par}</div>
+                    <input type="number" id="transferir-${i}" placeholder="0" min="0" max="${disponibles[i]}">
+                    <div class="input-pair-hint" style="color: ${disponibles[i] > 3 ? '#4caf50' : disponibles[i] > 0 ? '#f39c12' : '#f44336'};">
+                        Disp: ${disponibles[i]}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function filtrarStock(filtro) {
+            // Implementar filtrado de stock
+            console.log('Filtrar por:', filtro);
+        }
+        
+        async function ejecutarFuncion(nombre) {
+            alert('Ejecutando: ' + nombre);
+        }
+    </script>
+
+</body>
+</html>
