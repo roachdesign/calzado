@@ -1819,46 +1819,45 @@
         // CARGA DE DATOS
         // ==========================================
         async function cargarDatosIniciales() {
-            // En la versión real, esto llamaría a la API
-            // Por ahora, simulamos los datos
-            
-            modelos = [
-                {ID: 'M1', Nombre: 'Borcego Tanka', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M2', Nombre: 'Borcego Elite sin cierre', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M3', Nombre: 'Borcego Elite', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M4', Nombre: 'Borcego Crono', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M5', Nombre: 'Borcego Eros', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M6', Nombre: 'Borcego Eros Corto', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'},
-                {ID: 'M7', Nombre: 'Borcego Adidas', Vacuno: 'SI', Ecologico: 'SI', Activo: 'SI'}
-            ];
-            
-            clientes = [
-                {ID: 'C1', Nombre: 'Segucentro'},
-                {ID: 'C2', Nombre: 'Texwork'},
-                {ID: 'C3', Nombre: 'Zonawork'},
-                {ID: 'C4', Nombre: 'Margustex'},
-                {ID: 'C5', Nombre: 'Indubot'}
-            ];
-            
-            aparadores = [
-                {ID: 'A1', Nombre: 'Maria'},
-                {ID: 'A2', Nombre: 'Tito'}
-            ];
-            
-            // Llenar selects
-            llenarSelect('corte-modelo', modelos, 'Nombre');
-            llenarSelect('asignar-modelo', modelos, 'Nombre');
-            llenarSelect('transferir-modelo', modelos, 'Nombre');
-            llenarSelect('venta-modelo', modelos, 'Nombre');
-            llenarSelect('pedido-modelo', modelos, 'Nombre');
-            llenarSelect('arqueo-modelo', modelos, 'Nombre');
-            
-            llenarSelect('asignar-aparador', aparadores, 'Nombre');
-            llenarSelect('recepcion-aparador', aparadores, 'Nombre');
-            
-            llenarSelect('venta-cliente', clientes, 'Nombre');
-            llenarSelect('pedido-cliente', clientes, 'Nombre');
-        }
+    try {
+        // Cargar modelos
+        const respModelos = await fetch(API_URL + '?action=getModelos');
+        modelos = await respModelos.json();
+        if (modelos.error) throw new Error(modelos.error);
+        
+        // Cargar clientes
+        const respClientes = await fetch(API_URL + '?action=getClientes');
+        clientes = await respClientes.json();
+        if (clientes.error) throw new Error(clientes.error);
+        
+        // Cargar aparadores
+        const respAparadores = await fetch(API_URL + '?action=getAparadores');
+        aparadores = await respAparadores.json();
+        if (aparadores.error) throw new Error(aparadores.error);
+        
+    } catch (error) {
+        console.error('Error cargando datos:', error);
+        // Si falla, usar datos vacíos para no romper la app
+        modelos = [];
+        clientes = [];
+        aparadores = [];
+        alert('Error conectando con la base de datos: ' + error.message);
+    }
+    
+    // Llenar selects (funciona incluso si los arrays están vacíos)
+    llenarSelect('corte-modelo', modelos, 'Nombre');
+    llenarSelect('asignar-modelo', modelos, 'Nombre');
+    llenarSelect('transferir-modelo', modelos, 'Nombre');
+    llenarSelect('venta-modelo', modelos, 'Nombre');
+    llenarSelect('pedido-modelo', modelos, 'Nombre');
+    llenarSelect('arqueo-modelo', modelos, 'Nombre');
+    
+    llenarSelect('asignar-aparador', aparadores, 'Nombre');
+    llenarSelect('recepcion-aparador', aparadores, 'Nombre');
+    
+    llenarSelect('venta-cliente', clientes, 'Nombre');
+    llenarSelect('pedido-cliente', clientes, 'Nombre');
+}
         
         function llenarSelect(id, datos, campo) {
             const select = document.getElementById(id);
@@ -1873,19 +1872,66 @@
             });
         }
         
-        async function cargarDashboard() {
-            // Simular datos de stock
-            document.getElementById('statCortes').textContent = '24';
-            document.getElementById('statAparadores').textContent = '56';
-            document.getElementById('statFabrica').textContent = '128';
-            document.getElementById('statML').textContent = '32';
-            
-            // Renderizar pedidos
-            renderizarPedidos();
-            
-            // Renderizar stock de aparadores
-            renderizarStockAparadores();
+     async function cargarDashboard() {
+    try {
+        // Cargar stock
+        const respStock = await fetch(API_URL + '?action=getStock');
+        stockData = await respStock.json();
+        if (stockData.error) throw new Error(stockData.error);
+        
+        // Calcular totales
+        let totalCortes = 0;
+        let totalAparadores = 0;
+        let totalFabrica = 0;
+        let totalML = 0;
+        
+        if (stockData.cortes) {
+            stockData.cortes.forEach(item => {
+                totalCortes += parseInt(item.Total) || 0;
+            });
         }
+        
+        if (stockData.aparadores) {
+            stockData.aparadores.forEach(item => {
+                totalAparadores += parseInt(item.Total) || 0;
+            });
+        }
+        
+        if (stockData.fabrica) {
+            stockData.fabrica.forEach(item => {
+                totalFabrica += parseInt(item.Total) || 0;
+            });
+        }
+        
+        if (stockData.ml) {
+            stockData.ml.forEach(item => {
+                totalML += parseInt(item.Total) || 0;
+            });
+        }
+        
+        document.getElementById('statCortes').textContent = totalCortes;
+        document.getElementById('statAparadores').textContent = totalAparadores;
+        document.getElementById('statFabrica').textContent = totalFabrica;
+        document.getElementById('statML').textContent = totalML;
+        
+        // Cargar pedidos
+        const respPedidos = await fetch(API_URL + '?action=getPedidos');
+        const pedidos = await respPedidos.json();
+        if (!pedidos.error) {
+            renderizarPedidosReales(pedidos);
+        }
+        
+        // Renderizar stock de aparadores
+        renderizarStockAparadoresReales(stockData.aparadores || []);
+        
+    } catch (error) {
+        console.error('Error cargando dashboard:', error);
+        document.getElementById('statCortes').textContent = '0';
+        document.getElementById('statAparadores').textContent = '0';
+        document.getElementById('statFabrica').textContent = '0';
+        document.getElementById('statML').textContent = '0';
+    }
+}
         
         function renderizarPedidos() {
             const container = document.getElementById('pedidosContainer');
@@ -1938,6 +1984,158 @@
                 </div>
             `;
         }
+
+        function renderizarPedidosReales(pedidos) {
+    const container = document.getElementById('pedidosContainer');
+    
+    if (!pedidos || pedidos.length === 0) {
+        container.innerHTML = '<div class="empty-state">No hay pedidos pendientes</div>';
+        return;
+    }
+    
+    container.innerHTML = pedidos.map(p => {
+        const porcentaje = Math.round((parseInt(p.Entregados) || 0) / (parseInt(p.Total_Pares) || 1) * 100);
+        const estadoClass = p.Estado === 'PENDIENTE' ? 'pendiente' : 'parcial';
+        const estadoText = p.Estado === 'PENDIENTE' ? 'PENDIENTE' : 'PARCIAL';
+        
+        return `
+            <div class="pedido-card ${estadoClass}">
+                <div class="pedido-header">
+                    <div>
+                        <div class="pedido-id">#${p.ID} - ${p.Cliente}</div>
+                        <div class="pedido-cliente">${p.Modelo} ${p.Material} | Entrega: ${formatFecha(p.Fecha_Entrega_Esperada)}</div>
+                    </div>
+                    <span class="pedido-estado estado-${estadoClass.toLowerCase()}">${estadoText}</span>
+                </div>
+                <div class="pedido-progress">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.3rem;">
+                        <span>${p.Entregados}/${p.Total_Pares} pares</span>
+                        <span>${porcentaje}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${estadoClass === 'parcial' ? 'parcial' : ''}" style="width: ${porcentaje}%"></div>
+                    </div>
+                </div>
+                <div class="pedido-actions hide-lectura">
+                    <button class="btn btn-success btn-sm" style="flex: 1;" onclick="prepararEntrega('${p.ID}')">+ Entrega</button>
+                    <button class="btn btn-outline btn-sm">Ver</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderizarStockAparadoresReales(aparadoresStock) {
+    const container = document.getElementById('aparadoresContainer');
+    
+    if (!aparadoresStock || aparadoresStock.length === 0) {
+        container.innerHTML = '<div class="empty-state">No hay stock con aparadores</div>';
+        return;
+    }
+    
+    // Agrupar por aparador
+    const porAparador = {};
+    aparadoresStock.forEach(item => {
+        if (!porAparador[item.Aparador]) {
+            porAparador[item.Aparador] = { total: 0, modelos: 0 };
+        }
+        porAparador[item.Aparador].total += parseInt(item.Total) || 0;
+        porAparador[item.Aparador].modelos++;
+    });
+    
+    container.innerHTML = Object.entries(porAparador).map(([nombre, data]) => `
+        <div class="aparador-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div class="aparador-name">${nombre}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-light);">${data.modelos} modelo(s) en trabajo</div>
+                </div>
+                <div class="aparador-total">${data.total} pares</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatFecha(fecha) {
+    if (!fecha) return '-';
+    const d = new Date(fecha);
+    return d.toLocaleDateString('es-AR');
+}function renderizarPedidosReales(pedidos) {
+    const container = document.getElementById('pedidosContainer');
+    
+    if (!pedidos || pedidos.length === 0) {
+        container.innerHTML = '<div class="empty-state">No hay pedidos pendientes</div>';
+        return;
+    }
+    
+    container.innerHTML = pedidos.map(p => {
+        const porcentaje = Math.round((parseInt(p.Entregados) || 0) / (parseInt(p.Total_Pares) || 1) * 100);
+        const estadoClass = p.Estado === 'PENDIENTE' ? 'pendiente' : 'parcial';
+        const estadoText = p.Estado === 'PENDIENTE' ? 'PENDIENTE' : 'PARCIAL';
+        
+        return `
+            <div class="pedido-card ${estadoClass}">
+                <div class="pedido-header">
+                    <div>
+                        <div class="pedido-id">#${p.ID} - ${p.Cliente}</div>
+                        <div class="pedido-cliente">${p.Modelo} ${p.Material} | Entrega: ${formatFecha(p.Fecha_Entrega_Esperada)}</div>
+                    </div>
+                    <span class="pedido-estado estado-${estadoClass.toLowerCase()}">${estadoText}</span>
+                </div>
+                <div class="pedido-progress">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.3rem;">
+                        <span>${p.Entregados}/${p.Total_Pares} pares</span>
+                        <span>${porcentaje}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ${estadoClass === 'parcial' ? 'parcial' : ''}" style="width: ${porcentaje}%"></div>
+                    </div>
+                </div>
+                <div class="pedido-actions hide-lectura">
+                    <button class="btn btn-success btn-sm" style="flex: 1;" onclick="prepararEntrega('${p.ID}')">+ Entrega</button>
+                    <button class="btn btn-outline btn-sm">Ver</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderizarStockAparadoresReales(aparadoresStock) {
+    const container = document.getElementById('aparadoresContainer');
+    
+    if (!aparadoresStock || aparadoresStock.length === 0) {
+        container.innerHTML = '<div class="empty-state">No hay stock con aparadores</div>';
+        return;
+    }
+    
+    // Agrupar por aparador
+    const porAparador = {};
+    aparadoresStock.forEach(item => {
+        if (!porAparador[item.Aparador]) {
+            porAparador[item.Aparador] = { total: 0, modelos: 0 };
+        }
+        porAparador[item.Aparador].total += parseInt(item.Total) || 0;
+        porAparador[item.Aparador].modelos++;
+    });
+    
+    container.innerHTML = Object.entries(porAparador).map(([nombre, data]) => `
+        <div class="aparador-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div class="aparador-name">${nombre}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-light);">${data.modelos} modelo(s) en trabajo</div>
+                </div>
+                <div class="aparador-total">${data.total} pares</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatFecha(fecha) {
+    if (!fecha) return '-';
+    const d = new Date(fecha);
+    return d.toLocaleDateString('es-AR');
+}
         
         // ==========================================
         // NAVEGACIÓN
@@ -2178,3 +2376,4 @@
 </body>
 
 </html>
+
